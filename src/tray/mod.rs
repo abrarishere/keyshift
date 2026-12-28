@@ -18,6 +18,7 @@ const CMD_STARTUP: usize = 2;
 const CMD_EDIT: usize = 3;
 const CMD_RELOAD: usize = 4;
 const CMD_EXIT: usize = 5;
+const CMD_LAYOUT: usize = 6;
 const CMD_LAYER: usize = 100;
 
 /// Sent by Explorer when it restarts and every tray icon has to be added again.
@@ -31,9 +32,11 @@ pub struct Menu {
     pub layers: Vec<String>,
     pub current: usize,
     pub active: bool,
+    pub pinned: bool,
     pub startup: bool,
     pub toggle_shortcut: String,
     pub layer_shortcut: String,
+    pub layout_shortcut: String,
 }
 
 pub fn create(instance: HINSTANCE) -> Result<HWND, String> {
@@ -166,6 +169,13 @@ unsafe fn show_menu(hwnd: HWND) {
         };
         AppendMenuW(menu, MF_POPUP, layers as usize, wide(&label).as_ptr());
     }
+    item(
+        menu,
+        CMD_LAYOUT,
+        "Pin layout on screen",
+        &model.layout_shortcut,
+        model.pinned,
+    );
     separator(menu);
     item(menu, CMD_STARTUP, "Start with Windows", "", model.startup);
     item(menu, CMD_EDIT, "Edit settings", "", false);
@@ -190,6 +200,7 @@ unsafe fn show_menu(hwnd: HWND) {
 
     match command {
         CMD_TOGGLE => app::toggle_mode(),
+        CMD_LAYOUT => app::toggle_layout(),
         CMD_STARTUP => app::toggle_startup(),
         CMD_EDIT => app::edit_settings(),
         CMD_RELOAD => app::reload(),
@@ -213,6 +224,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
             match wp as i32 {
                 shortcuts::TOGGLE => app::toggle_mode(),
                 shortcuts::NEXT_LAYER => app::next_layer(),
+                shortcuts::SHOW_LAYOUT => app::toggle_layout(),
                 _ => {}
             }
             0

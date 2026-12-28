@@ -26,6 +26,7 @@ use crate::{
 struct State {
     config: Config,
     layer: String,
+    pinned: bool,
     hwnd: HWND,
 }
 
@@ -45,6 +46,7 @@ impl State {
             layer_name: title_case(&self.layer),
             keys: self.config.layers[&self.layer].clone(),
             active: hook::is_active(),
+            pinned: self.pinned,
             hint: self.hint(),
             style: self.config.overlay.clone(),
         }
@@ -54,6 +56,7 @@ impl State {
         [
             (&self.config.toggle_shortcut, "on/off"),
             (&self.config.next_layer_shortcut, "next layer"),
+            (&self.config.show_layout_shortcut, "pin"),
         ]
         .iter()
         .filter(|(shortcut, action)| {
@@ -68,7 +71,8 @@ impl State {
     fn refresh(&self, announce: bool) {
         hook::set_map(mapping::virtual_key_map(&self.config.layers[&self.layer]));
         tray::update(self.hwnd, hook::is_active(), &title_case(&self.layer));
-        if announce && self.config.overlay.enabled {
+        // A pinned layout stays up even when popups are turned off.
+        if self.pinned || (announce && self.config.overlay.enabled) {
             window::show(self.view());
         } else {
             window::hide();
@@ -117,6 +121,13 @@ pub fn next_layer() {
     }
 }
 
+pub fn toggle_layout() {
+    with(|s| {
+        s.pinned = !s.pinned;
+        s.refresh(false);
+    });
+}
+
 pub fn toggle_startup() {
     if let Err(e) = startup::set_enabled(!startup::is_enabled()) {
         alert(&e);
@@ -133,9 +144,11 @@ pub fn menu_model() -> Option<tray::Menu> {
             .position(|n| *n == s.layer)
             .unwrap_or(0),
         active: hook::is_active(),
+        pinned: s.pinned,
         startup: startup::is_enabled(),
         toggle_shortcut: s.config.toggle_shortcut.clone(),
         layer_shortcut: s.config.next_layer_shortcut.clone(),
+        layout_shortcut: s.config.show_layout_shortcut.clone(),
     })
 }
 
@@ -168,6 +181,7 @@ fn register_shortcuts(hwnd: HWND, config: &Config) -> Vec<String> {
     [
         (shortcuts::TOGGLE, &config.toggle_shortcut),
         (shortcuts::NEXT_LAYER, &config.next_layer_shortcut),
+        (shortcuts::SHOW_LAYOUT, &config.show_layout_shortcut),
     ]
     .into_iter()
     .filter_map(|(id, text)| shortcuts::register(hwnd, id, text).err())
@@ -224,6 +238,7 @@ pub fn run() -> Result<(), String> {
     STATE.with(|state| {
         *state.borrow_mut() = Some(State {
             layer: config.active_layer.clone(),
+            pinned: false,
             hwnd,
             config,
         });

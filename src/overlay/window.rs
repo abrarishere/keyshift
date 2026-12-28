@@ -27,6 +27,7 @@ pub struct View {
     pub layer_name: String,
     pub keys: Layer,
     pub active: bool,
+    pub pinned: bool,
     pub hint: String,
     pub style: OverlayConfig,
 }
@@ -167,6 +168,11 @@ pub fn create(instance: HINSTANCE) -> Result<(), String> {
     }
 }
 
+/// Off and not pinned: a small "QWERTY" pill is enough.
+fn compact(view: &View) -> bool {
+    !view.active && !view.pinned
+}
+
 /// Places the window on the monitor you are working on and starts the fade.
 pub fn show(view: View) {
     let (hwnd, visible) = OVERLAY.with(|o| {
@@ -189,7 +195,7 @@ pub fn show(view: View) {
         let scale = dpi_x.max(96) as f32 / 96.0 * view.style.scale;
         let s = |v: i32| (v as f32 * scale).round() as i32;
 
-        let (w, h) = if view.active { BOARD } else { PILL };
+        let (w, h) = if compact(&view) { PILL } else { BOARD };
         let (w, h, margin) = (s(w), s(h), s(20));
         let x = if view.style.position.ends_with("left") {
             area.left + margin
@@ -357,14 +363,14 @@ fn label(output: &str) -> &str {
 unsafe fn draw(canvas: &Canvas, view: &View) {
     let t = theme(&view.style);
     let dot = if view.active { t.accent } else { t.muted };
-    let (w, h) = if view.active { BOARD } else { PILL };
+    let (w, h) = if compact(view) { PILL } else { BOARD };
 
     let background = CreateSolidBrush(t.background);
     FillRect(canvas.dc, &canvas.rect(0, 0, w, h), background);
     DeleteObject(background);
     SetBkMode(canvas.dc, TRANSPARENT as i32);
 
-    if !view.active {
+    if compact(view) {
         canvas.round(canvas.rect(26, 21, 10, 10), 5, dot);
         canvas.text(
             canvas.rect(48, 0, w - 60, h),
@@ -385,9 +391,14 @@ unsafe fn draw(canvas: &Canvas, view: &View) {
         t.muted,
         DT_LEFT,
     );
+    let status = if view.active {
+        view.layer_name.clone()
+    } else {
+        format!("{} (off)", view.layer_name)
+    };
     canvas.text(
         canvas.rect(w - PAD - 250, 12, 250, 30),
-        &view.layer_name,
+        &status,
         18,
         FW_SEMIBOLD,
         dot,
@@ -493,8 +504,14 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                     SetLayeredWindowAttributes(hwnd, 0, alpha, LWA_ALPHA);
                     if step >= FADE_STEPS {
                         KillTimer(hwnd, TIMER_FADE_IN);
-                        let hold =
-                            OVERLAY.with(|o| o.borrow().view.as_ref().map(|v| v.style.duration_ms));
+                        // A pinned layout gets no hold timer, so it never fades.
+                        let hold = OVERLAY.with(|o| {
+                            let o = o.borrow();
+                            o.view
+                                .as_ref()
+                                .filter(|v| !v.pinned)
+                                .map(|v| v.style.duration_ms)
+                        });
                         if let Some(duration) = hold {
                             SetTimer(hwnd, TIMER_HOLD, duration, None);
                         }

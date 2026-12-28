@@ -2,6 +2,7 @@
   "active_layer": "number",
   "toggle_shortcut": "Ctrl+Alt+N",
   "next_layer_shortcut": "Ctrl+Alt+L",
+  "show_layout_shortcut": "Ctrl+Alt+K",
   "overlay": {
     "enabled": true,
     "duration_ms": 1100,

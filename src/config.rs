@@ -40,6 +40,7 @@ pub struct Config {
     pub active_layer: String,
     pub toggle_shortcut: String,
     pub next_layer_shortcut: String,
+    pub show_layout_shortcut: String,
     pub overlay: OverlayConfig,
     pub layers: BTreeMap<String, Layer>,
 }
@@ -50,6 +51,7 @@ impl Default for Config {
             active_layer: "number".into(),
             toggle_shortcut: "Ctrl+Alt+N".into(),
             next_layer_shortcut: "Ctrl+Alt+L".into(),
+            show_layout_shortcut: "Ctrl+Alt+K".into(),
             overlay: OverlayConfig::default(),
             layers: BTreeMap::new(),
         }

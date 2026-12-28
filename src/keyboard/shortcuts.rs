@@ -8,6 +8,7 @@ use windows_sys::Win32::{
 
 pub const TOGGLE: i32 = 1;
 pub const NEXT_LAYER: i32 = 2;
+pub const SHOW_LAYOUT: i32 = 3;
 
 /// Parses text such as "Ctrl+Alt+N" into (modifiers, virtual key).
 pub fn parse(shortcut: &str) -> Result<(u32, u32), String> {
@@ -55,7 +56,7 @@ pub fn register(hwnd: HWND, id: i32, shortcut: &str) -> Result<(), String> {
 }
 
 pub fn unregister_all(hwnd: HWND) {
-    for id in [TOGGLE, NEXT_LAYER] {
+    for id in [TOGGLE, NEXT_LAYER, SHOW_LAYOUT] {
         unsafe { UnregisterHotKey(hwnd, id) };
     }
 }

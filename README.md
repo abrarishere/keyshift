@@ -4,6 +4,8 @@ Turn your letter keys into something else, without moving your hands.
 
 Out of the box it types numbers and symbols. Press **Ctrl+Alt+N** to switch it on, and again to get normal typing back. You can also left-click the tray icon.
 
+Press **Ctrl+Alt+K** to keep the layout on screen while you learn it, and again to hide it.
+
 ## Not just numbers
 
 A "layer" is simply a list of which key types what. Make your own for arrow keys, math symbols, brackets for coding, anything you like.
