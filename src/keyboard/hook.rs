@@ -34,7 +34,12 @@ pub fn set_map(map: KeyMap) {
 
 pub fn install() -> Result<(), String> {
     let hook = unsafe {
-        SetWindowsHookExW(WH_KEYBOARD_LL, Some(callback), GetModuleHandleW(std::ptr::null()), 0)
+        SetWindowsHookExW(
+            WH_KEYBOARD_LL,
+            Some(callback),
+            GetModuleHandleW(std::ptr::null()),
+            0,
+        )
     };
     if hook.is_null() {
         return Err("Could not install the keyboard hook.".into());

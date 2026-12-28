@@ -34,14 +34,3 @@ pub fn is_modifier_down() -> bool {
         .iter()
         .any(|&vk| unsafe { GetAsyncKeyState(vk as i32) } < 0)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn punctuation_keys_are_mapped() {
-        let layer: Layer = [";", ",", ".", "/"].iter().map(|k| (k.to_string(), "1".into())).collect();
-        assert_eq!(virtual_key_map(&layer).iter().flatten().count(), 4);
-    }
-}

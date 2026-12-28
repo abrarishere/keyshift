@@ -46,7 +46,10 @@ pub fn create(instance: HINSTANCE) -> Result<HWND, String> {
             ..std::mem::zeroed()
         };
         RegisterClassW(&wc);
-        TASKBAR_CREATED.store(RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()), Ordering::Relaxed);
+        TASKBAR_CREATED.store(
+            RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()),
+            Ordering::Relaxed,
+        );
         let hwnd = CreateWindowExW(
             0,
             class.as_ptr(),
@@ -130,7 +133,9 @@ unsafe fn separator(menu: HMENU) {
 }
 
 unsafe fn show_menu(hwnd: HWND) {
-    let Some(model) = app::menu_model() else { return };
+    let Some(model) = app::menu_model() else {
+        return;
+    };
     let menu = CreatePopupMenu();
     let name = &model.layers[model.current];
 

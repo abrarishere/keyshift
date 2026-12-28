@@ -46,6 +46,8 @@ pub fn set_enabled(enabled: bool) -> Result<(), String> {
     if status == 0 {
         Ok(())
     } else {
-        Err(format!("Could not change the startup setting (error {status})."))
+        Err(format!(
+            "Could not change the startup setting (error {status})."
+        ))
     }
 }

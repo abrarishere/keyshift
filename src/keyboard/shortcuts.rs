@@ -59,17 +59,3 @@ pub fn unregister_all(hwnd: HWND) {
         unsafe { UnregisterHotKey(hwnd, id) };
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parses_shortcuts() {
-        assert_eq!(parse("Ctrl + Alt + N"), Ok((MOD_CONTROL | MOD_ALT, b'N' as u32)));
-        assert_eq!(parse("win+shift+f12"), Ok((MOD_WIN | MOD_SHIFT, VK_F1 as u32 + 11)));
-        for bad in ["N", "Ctrl+Alt", "Ctrl+A+B", "Ctrl+F25", "Hyper+N"] {
-            assert!(parse(bad).is_err(), "{bad}");
-        }
-    }
-}

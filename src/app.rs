@@ -78,7 +78,10 @@ impl State {
 
 pub fn title_case(name: &str) -> String {
     let mut chars = name.chars();
-    chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default()
+    chars
+        .next()
+        .map(|c| c.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
 }
 
 pub fn toggle_mode() {
@@ -103,7 +106,11 @@ pub fn next_layer() {
         let names: Vec<_> = s.config.layers.keys().collect();
         let current = names.iter().position(|n| **n == s.layer).unwrap_or(0);
         // While off, the first press turns the current layer on.
-        if hook::is_active() { (current + 1) % names.len() } else { current }
+        if hook::is_active() {
+            (current + 1) % names.len()
+        } else {
+            current
+        }
     });
     if let Some(index) = next {
         select_layer(index);
@@ -119,7 +126,12 @@ pub fn toggle_startup() {
 pub fn menu_model() -> Option<tray::Menu> {
     with(|s| tray::Menu {
         layers: s.config.layers.keys().map(|n| title_case(n)).collect(),
-        current: s.config.layers.keys().position(|n| *n == s.layer).unwrap_or(0),
+        current: s
+            .config
+            .layers
+            .keys()
+            .position(|n| *n == s.layer)
+            .unwrap_or(0),
         active: hook::is_active(),
         startup: startup::is_enabled(),
         toggle_shortcut: s.config.toggle_shortcut.clone(),
@@ -185,9 +197,15 @@ pub fn reload() {
 
 pub fn run() -> Result<(), String> {
     unsafe {
-        CreateMutexW(std::ptr::null(), 0, wide(r"Local\KeyshiftSingleInstance").as_ptr());
+        CreateMutexW(
+            std::ptr::null(),
+            0,
+            wide(r"Local\KeyshiftSingleInstance").as_ptr(),
+        );
         if GetLastError() == ERROR_ALREADY_EXISTS {
-            return Err("Keyshift is already running. Look for its icon in the system tray.".into());
+            return Err(
+                "Keyshift is already running. Look for its icon in the system tray.".into(),
+            );
         }
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }

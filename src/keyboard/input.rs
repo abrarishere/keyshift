@@ -53,7 +53,13 @@ fn event(vk: u16, scan: u16, flags: u32) -> INPUT {
     INPUT {
         r#type: INPUT_KEYBOARD,
         Anonymous: INPUT_0 {
-            ki: KEYBDINPUT { wVk: vk, wScan: scan, dwFlags: flags, time: 0, dwExtraInfo: 0 },
+            ki: KEYBDINPUT {
+                wVk: vk,
+                wScan: scan,
+                dwFlags: flags,
+                time: 0,
+                dwExtraInfo: 0,
+            },
         },
     }
 }
@@ -63,7 +69,10 @@ pub fn emit(output: Output) {
         Output::Char(unit) => (0, unit, KEYEVENTF_UNICODE),
         Output::Key(vk, flags) => (vk, 0, flags),
     };
-    let inputs = [event(vk, scan, flags), event(vk, scan, flags | KEYEVENTF_KEYUP)];
+    let inputs = [
+        event(vk, scan, flags),
+        event(vk, scan, flags | KEYEVENTF_KEYUP),
+    ];
     unsafe {
         SendInput(2, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32);
     }

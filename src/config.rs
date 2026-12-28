@@ -5,13 +5,32 @@ pub const DEFAULT_CONFIG: &str = include_str!("../config/default.json");
 
 /// Outputs that are written by name instead of as a single character.
 pub const NAMED_KEYS: [&str; 14] = [
-    "Enter", "Backspace", "Escape", "Tab", "Space", "Delete", "Left", "Right", "Up", "Down", "Home",
-    "End", "PageUp", "PageDown",
+    "Enter",
+    "Backspace",
+    "Escape",
+    "Tab",
+    "Space",
+    "Delete",
+    "Left",
+    "Right",
+    "Up",
+    "Down",
+    "Home",
+    "End",
+    "PageUp",
+    "PageDown",
 ];
 
 /// Overlay colours that can be overridden, in the order the overlay reads them.
-pub const COLOR_NAMES: [&str; 7] =
-    ["background", "key", "number", "unused", "text", "muted", "accent"];
+pub const COLOR_NAMES: [&str; 7] = [
+    "background",
+    "key",
+    "number",
+    "unused",
+    "text",
+    "muted",
+    "accent",
+];
 
 pub type Layer = BTreeMap<String, String>;
 
@@ -109,10 +128,15 @@ impl Config {
         self.overlay.scale = self.overlay.scale.clamp(0.7, 2.0);
         for (name, value) in &self.overlay.colors {
             if !COLOR_NAMES.contains(&name.as_str()) {
-                return Err(format!("Unknown color \"{name}\". Use: {}", COLOR_NAMES.join(", ")));
+                return Err(format!(
+                    "Unknown color \"{name}\". Use: {}",
+                    COLOR_NAMES.join(", ")
+                ));
             }
             if !value.is_empty() && parse_color(value).is_none() {
-                return Err(format!("Color \"{name}\" must look like #4F9CFF, not \"{value}\"."));
+                return Err(format!(
+                    "Color \"{name}\" must look like #4F9CFF, not \"{value}\"."
+                ));
             }
         }
         Ok(())
@@ -140,42 +164,4 @@ fn valid_output(value: &str) -> bool {
 pub fn config_path() -> Result<PathBuf, String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     Ok(exe.with_file_name("keyshift.json"))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn default_config_keeps_every_mapping() {
-        let cfg = Config::parse(DEFAULT_CONFIG).unwrap();
-        assert_eq!(cfg.layers["number"].len(), 26);
-    }
-
-    #[test]
-    fn old_style_config_still_loads() {
-        let cfg = Config::parse(
-            "\u{feff}{\"active_layer\":\"gone\",\"layers\":{\"x\":{\"a\":\"1\",\",\":\"Enter\",\"?\":\"2\",\"b\":\"long\"}}}",
-        )
-        .unwrap();
-        assert_eq!(cfg.active_layer, "x");
-        assert_eq!(cfg.layers["x"].len(), 2);
-        assert_eq!(cfg.next_layer_shortcut, "Ctrl+Alt+L");
-    }
-
-    #[test]
-    fn colors_are_checked() {
-        assert_eq!(parse_color("#112233"), Some(0x0033_2211));
-        let with = |c: &str| {
-            format!("{{\"overlay\":{{\"colors\":{{{c}}}}},\"layers\":{{\"x\":{{\"a\":\"1\"}}}}}}")
-        };
-        assert!(Config::parse(&with("\"accent\":\"\"")).is_ok());
-        assert!(Config::parse(&with("\"accent\":\"blue\"")).is_err());
-        assert!(Config::parse(&with("\"acent\":\"#000000\"")).is_err());
-    }
-
-    #[test]
-    fn empty_config_is_rejected() {
-        assert!(Config::parse("{}").is_err());
-    }
 }

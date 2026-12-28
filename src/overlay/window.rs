@@ -219,9 +219,21 @@ pub fn show(view: View) {
         });
 
         // The system owns the region after SetWindowRgn.
-        SetWindowRgn(hwnd, CreateRoundRectRgn(0, 0, w + 1, h + 1, s(18), s(18)), 0);
+        SetWindowRgn(
+            hwnd,
+            CreateRoundRectRgn(0, 0, w + 1, h + 1, s(18), s(18)),
+            0,
+        );
         SetLayeredWindowAttributes(hwnd, 0, alpha(step, opacity), LWA_ALPHA);
-        SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        SetWindowPos(
+            hwnd,
+            HWND_TOPMOST,
+            x,
+            y,
+            w,
+            h,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW,
+        );
         InvalidateRect(hwnd, null(), 0);
         SetTimer(hwnd, TIMER_FADE_IN, 16, None);
     }
@@ -260,7 +272,12 @@ impl Canvas {
     }
 
     fn rect(&self, x: i32, y: i32, w: i32, h: i32) -> RECT {
-        RECT { left: self.s(x), top: self.s(y), right: self.s(x + w), bottom: self.s(y + h) }
+        RECT {
+            left: self.s(x),
+            top: self.s(y),
+            right: self.s(x + w),
+            bottom: self.s(y + h),
+        }
     }
 
     unsafe fn round(&self, r: RECT, radius: i32, color: u32) {
@@ -280,15 +297,34 @@ impl Canvas {
             return font;
         }
         let font = CreateFontW(
-            -self.s(size), 0, 0, 0, weight as i32, 0, 0, 0,
-            DEFAULT_CHARSET as u32, 0, 0, CLEARTYPE_QUALITY as u32, 0,
+            -self.s(size),
+            0,
+            0,
+            0,
+            weight as i32,
+            0,
+            0,
+            0,
+            DEFAULT_CHARSET as u32,
+            0,
+            0,
+            CLEARTYPE_QUALITY as u32,
+            0,
             wide("Segoe UI").as_ptr(),
         );
         fonts.push((size, weight, font));
         font
     }
 
-    unsafe fn text(&self, mut r: RECT, value: &str, size: i32, weight: u32, color: u32, align: u32) {
+    unsafe fn text(
+        &self,
+        mut r: RECT,
+        value: &str,
+        size: i32,
+        weight: u32,
+        color: u32,
+        align: u32,
+    ) {
         let old = SelectObject(self.dc, self.font(size, weight));
         SetTextColor(self.dc, color);
         let text = wide(value);
@@ -330,12 +366,33 @@ unsafe fn draw(canvas: &Canvas, view: &View) {
 
     if !view.active {
         canvas.round(canvas.rect(26, 21, 10, 10), 5, dot);
-        canvas.text(canvas.rect(48, 0, w - 60, h), "QWERTY", 18, FW_SEMIBOLD, t.text, DT_LEFT);
+        canvas.text(
+            canvas.rect(48, 0, w - 60, h),
+            "QWERTY",
+            18,
+            FW_SEMIBOLD,
+            t.text,
+            DT_LEFT,
+        );
         return;
     }
 
-    canvas.text(canvas.rect(PAD, 12, 200, 30), "KEYSHIFT", 13, FW_BOLD, t.muted, DT_LEFT);
-    canvas.text(canvas.rect(w - PAD - 250, 12, 250, 30), &view.layer_name, 18, FW_SEMIBOLD, dot, DT_RIGHT);
+    canvas.text(
+        canvas.rect(PAD, 12, 200, 30),
+        "KEYSHIFT",
+        13,
+        FW_BOLD,
+        t.muted,
+        DT_LEFT,
+    );
+    canvas.text(
+        canvas.rect(w - PAD - 250, 12, 250, 30),
+        &view.layer_name,
+        18,
+        FW_SEMIBOLD,
+        dot,
+        DT_RIGHT,
+    );
 
     for (row, keys) in ROWS.iter().enumerate() {
         for (column, key) in keys.chars().enumerate() {
@@ -348,10 +405,24 @@ unsafe fn draw(canvas: &Canvas, view: &View) {
                 Some(output) => {
                     let digit = output.len() == 1 && output.as_bytes()[0].is_ascii_digit();
                     canvas.round(r, 8, if digit { t.number } else { t.key });
-                    canvas.text(canvas.rect(x + 6, y + 2, 20, 16), &name, 11, FW_NORMAL, t.muted, DT_LEFT);
+                    canvas.text(
+                        canvas.rect(x + 6, y + 2, 20, 16),
+                        &name,
+                        11,
+                        FW_NORMAL,
+                        t.muted,
+                        DT_LEFT,
+                    );
                     let output = label(output);
                     let size = if output.chars().count() > 1 { 13 } else { 23 };
-                    canvas.text(canvas.rect(x, y + 10, KEY, KEY - 10), output, size, FW_SEMIBOLD, t.text, DT_CENTER);
+                    canvas.text(
+                        canvas.rect(x, y + 10, KEY, KEY - 10),
+                        output,
+                        size,
+                        FW_SEMIBOLD,
+                        t.text,
+                        DT_CENTER,
+                    );
                 }
                 None => {
                     canvas.round(r, 8, t.idle);
@@ -361,7 +432,14 @@ unsafe fn draw(canvas: &Canvas, view: &View) {
         }
     }
 
-    canvas.text(canvas.rect(PAD, 225, w - PAD * 2, 24), &view.hint, 12, FW_NORMAL, t.muted, DT_CENTER);
+    canvas.text(
+        canvas.rect(PAD, 225, w - PAD * 2, 24),
+        &view.hint,
+        12,
+        FW_NORMAL,
+        t.muted,
+        DT_CENTER,
+    );
 }
 
 /// Draws off screen first so updates never flicker.
@@ -378,7 +456,14 @@ unsafe fn paint(hwnd: HWND) {
     OVERLAY.with(|o| {
         let o = o.borrow();
         if let Some(view) = &o.view {
-            draw(&Canvas { dc, scale: o.scale, fonts: Default::default() }, view);
+            draw(
+                &Canvas {
+                    dc,
+                    scale: o.scale,
+                    fonts: Default::default(),
+                },
+                view,
+            );
         }
     });
 
@@ -408,9 +493,8 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
                     SetLayeredWindowAttributes(hwnd, 0, alpha, LWA_ALPHA);
                     if step >= FADE_STEPS {
                         KillTimer(hwnd, TIMER_FADE_IN);
-                        let hold = OVERLAY.with(|o| {
-                            o.borrow().view.as_ref().map(|v| v.style.duration_ms)
-                        });
+                        let hold =
+                            OVERLAY.with(|o| o.borrow().view.as_ref().map(|v| v.style.duration_ms));
                         if let Some(duration) = hold {
                             SetTimer(hwnd, TIMER_HOLD, duration, None);
                         }
